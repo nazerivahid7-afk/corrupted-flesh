@@ -56,7 +56,7 @@ export class WorldScene extends Phaser.Scene {
     rewardExp: 60,
     rewardScrap: 80,
     dialogue: [
-      { speaker: 'Cmdr. Kane', text: 'HEPHAESTUS-9 turned the overgrowth into a hunting ground. Surgical drones are still harvesting survivors east of the portal.' },
+      { speaker: 'Cmdr. Kane', text: 'HEPHAESTUS-9 turned the sanctuary ruins into a hunting ground. Surgical drones are harvesting survivors east of the portal.' },
       { speaker: 'Cmdr. Kane', text: 'Your Scrap-Hound will auto-collect cores from the fallen. Purge 8 Grafted Husks in the contaminated woods!' }
     ]
   };
@@ -96,7 +96,7 @@ export class WorldScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, 2400, 1800);
 
     this.buildStarterInventory();
-    this.drawApocalypticTerrain();
+    this.drawEterniumEnvironment();
     this.spawnPropsAndFoliage();
     this.spawnActors();
     this.setupLighting();
@@ -158,58 +158,87 @@ export class WorldScene extends Phaser.Scene {
     this.inventory.push(starterWep, medStim);
   }
 
-  private drawApocalypticTerrain(): void {
-    if (AssetLoader.hasValidTiles(this)) {
-      const grassBase = this.add.tileSprite(1200, 900, 2400, 1800, 'spr_grass', 0);
-      grassBase.setTint(0xb7c4b1);
+  private drawEterniumEnvironment(): void {
+    // Rich gothic mossy stone ground across the entire 2400x1800 world
+    this.add.tileSprite(1200, 900, 2400, 1800, 'tex_eternium_grass');
 
-      if (this.textures.exists('spr_stone') && this.textures.get('spr_stone').key !== '__MISSING') {
-        const road = this.add.tileSprite(1100, 560, 1450, 160, 'spr_stone', 0);
-        road.setTint(0x9ca3af);
-        road.setAlpha(0.85);
-      }
-    } else {
-      const g = this.add.graphics();
-      g.fillStyle(0x1f2b1c, 1);
-      g.fillRect(0, 0, 2400, 1800);
-      g.fillStyle(0x3a3527, 0.72);
-      g.fillEllipse(460, 420, 460, 220);
-      g.fillEllipse(940, 560, 520, 240);
-      g.fillEllipse(1480, 820, 620, 290);
-    }
+    // Eternium-style Outpost Zero stone courtyard plaza
+    const plaza = this.add.tileSprite(420, 440, 440, 320, 'tex_eternium_cobble');
+    const plazaBorder = this.add.graphics();
+    plazaBorder.lineStyle(4, 0x475569, 0.85);
+    plazaBorder.strokeRect(plaza.x - 220, plaza.y - 160, 440, 320);
+    plazaBorder.lineStyle(2, 0xd97706, 0.45);
+    plazaBorder.strokeRect(plaza.x - 212, plaza.y - 152, 424, 304);
 
+    // Ancient cobblestone causeway leading east into the corrupted ruins
+    const road = this.add.tileSprite(1150, 520, 1020, 128, 'tex_eternium_cobble');
+    const roadBorder = this.add.graphics();
+    roadBorder.lineStyle(3, 0x334155, 0.8);
+    roadBorder.strokeRect(road.x - 510, road.y - 64, 1020, 128);
+
+    // East Sector Boss Arena Courtyard
+    const arena = this.add.tileSprite(1540, 920, 460, 380, 'tex_eternium_cobble');
+    const arenaBorder = this.add.graphics();
+    arenaBorder.lineStyle(4, 0x7f1d1d, 0.85);
+    arenaBorder.strokeRect(arena.x - 230, arena.y - 190, 460, 380);
+
+    // Luminous bio-contaminated pools
     const pools = [
-      { x: 680, y: 340, rx: 145, ry: 72 },
-      { x: 1580, y: 1150, rx: 185, ry: 92 }
+      { x: 760, y: 290, rx: 120, ry: 60 },
+      { x: 1120, y: 1160, rx: 165, ry: 82 }
     ];
     const pg = this.add.graphics();
     for (const p of pools) {
-      pg.fillStyle(0x162418, 0.88);
-      pg.fillEllipse(p.x, p.y, p.rx * 2.12, p.ry * 2.15);
-      pg.fillStyle(0x0b4f4a, 0.85);
-      pg.fillEllipse(p.x, p.y, p.rx * 1.95, p.ry * 1.95);
-      pg.fillStyle(0x14b8a6, 0.42);
-      pg.fillEllipse(p.x, p.y - 4, p.rx * 1.45, p.ry * 1.35);
-      this.staticLights.push({ x: p.x, y: p.y, scale: 1.85, flicker: false });
+      pg.fillStyle(0x0f1715, 0.92);
+      pg.fillEllipse(p.x, p.y, p.rx * 2.15, p.ry * 2.15);
+      pg.fillStyle(0x0f766e, 0.85);
+      pg.fillEllipse(p.x, p.y, p.rx * 1.9, p.ry * 1.9);
+      pg.fillStyle(0x2dd4bf, 0.45);
+      pg.fillEllipse(p.x, p.y - 3, p.rx * 1.35, p.ry * 1.3);
+      this.staticLights.push({ x: p.x, y: p.y, scale: 1.65, flicker: false });
     }
   }
 
   private spawnPropsAndFoliage(): void {
-    const portal = this.add.sprite(290, 430, 'tex_portal').setScale(1.45);
+    // Sector Portal Arch with warm cyan/gold glow
+    const portal = this.add.sprite(285, 420, 'tex_portal').setScale(1.45);
     portal.setDepth(portal.y);
-    this.staticLights.push({ x: 290, y: 420, scale: 2.1, flicker: true });
+    this.staticLights.push({ x: 285, y: 410, scale: 2.0, flicker: true });
 
-    for (let tx = 80; tx <= 2320; tx += 76) {
-      const topTree = this.add.sprite(tx, 150 + (tx % 3) * 14, 'tex_tree').setScale(1.35);
+    // Eternium-style warm torch braziers illuminating Outpost Zero, the road, and boss ruins
+    const brazierCoords = [
+      [220, 310], [610, 310], [220, 570], [610, 570],
+      [780, 450], [1060, 450], [1340, 450],
+      [1330, 750], [1750, 750], [1330, 1090], [1750, 1090]
+    ];
+    for (const [bx, by] of brazierCoords) {
+      const b = this.add.sprite(bx, by, 'tex_brazier').setScale(1.25);
+      b.setDepth(b.y);
+      this.staticLights.push({ x: bx, y: by - 10, scale: 1.75, flicker: true });
+    }
+
+    // Broken gothic columns flanking the stone causeway
+    const pillarCoords = [
+      [680, 445], [680, 595], [960, 445], [960, 595], [1240, 445], [1240, 595],
+      [1420, 760], [1660, 760]
+    ];
+    for (const [px, py] of pillarCoords) {
+      const p = this.add.sprite(px, py, 'tex_pillar').setScale(1.3);
+      p.setDepth(p.y);
+    }
+
+    // Perimeter dark forest border
+    for (let tx = 80; tx <= 2320; tx += 82) {
+      const topTree = this.add.sprite(tx, 135 + (tx % 3) * 14, 'tex_tree').setScale(1.35);
       topTree.setDepth(topTree.y);
 
-      const botTree = this.add.sprite(tx + 30, 1660 - (tx % 3) * 14, 'tex_tree').setScale(1.4);
+      const botTree = this.add.sprite(tx + 30, 1675 - (tx % 3) * 14, 'tex_tree').setScale(1.4);
       botTree.setDepth(botTree.y);
     }
 
     const treeCoords = [
-      [520, 230], [840, 220], [1160, 250], [1080, 620], [1260, 660], [1340, 630],
-      [620, 740], [1740, 480], [1890, 960], [880, 1180]
+      [540, 210], [880, 200], [1220, 230], [720, 740], [1020, 780],
+      [1860, 460], [1940, 960], [840, 1220]
     ];
     for (const [x, y] of treeCoords) {
       const t = this.add.sprite(x, y, 'tex_tree').setScale(1.35);
@@ -220,16 +249,16 @@ export class WorldScene extends Phaser.Scene {
   private spawnActors(): void {
     this.targetRing = this.add.graphics();
 
-    this.player = this.add.sprite(360, 450, 'spr_player', 130).setScale(1.15);
+    this.player = this.add.sprite(380, 445, 'spr_player').setScale(1.15);
     this.player.play('spr_player_idle_down');
     this.physics.add.existing(this.player);
     (this.player.body as Phaser.Physics.Arcade.Body).setCollideWorldBounds(true);
 
-    this.pet = this.add.sprite(325, 470, 'tex_pet').setScale(1.45);
+    this.pet = this.add.sprite(345, 465, 'tex_pet').setScale(1.45);
 
     const npcConfigs = [
-      { id: 'cmdr_kane', name: 'Cmdr. Kane', x: 430, y: 375, tex: 'spr_cmdr', marker: '!' },
-      { id: 'smith_vera', name: 'Forger Vera', x: 520, y: 460, tex: 'spr_smith', marker: '?' }
+      { id: 'cmdr_kane', name: 'Cmdr. Kane', x: 455, y: 375, tex: 'spr_cmdr', marker: '!' },
+      { id: 'smith_vera', name: 'Forger Vera', x: 540, y: 465, tex: 'spr_smith', marker: '?' }
     ];
     for (const cfg of npcConfigs) {
       const sp = this.add.sprite(cfg.x, cfg.y, cfg.tex).setScale(1.15);
@@ -248,7 +277,7 @@ export class WorldScene extends Phaser.Scene {
 
     for (let i = 0; i < 11; i++) {
       this.spawnMonster(
-        Phaser.Math.Between(680, 2100),
+        Phaser.Math.Between(720, 2100),
         Phaser.Math.Between(280, 1500),
         i % 3 === 0 ? 'cyborg' : 'husk',
         false
@@ -257,11 +286,12 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private setupLighting(): void {
-    this.darknessRT = this.add.renderTexture(0, 0, 2400, 1800).setDepth(900);
+    // CRITICAL FIX: setOrigin(0, 0) so the RenderTexture covers (0,0) -> (2400,1800) with zero cut-off seams!
+    this.darknessRT = this.add.renderTexture(0, 0, 2400, 1800).setOrigin(0, 0).setDepth(900);
     this.darknessRT.setBlendMode(Phaser.BlendModes.MULTIPLY);
 
     this.flashlightStamp = this.make.image({ key: 'tex_flashlight', add: false }).setOrigin(0.06, 0.5);
-    this.pointLightStamp = this.make.image({ key: 'tex_light', add: false });
+    this.pointLightStamp = this.make.image({ key: 'tex_light', add: false }).setOrigin(0.5, 0.5);
   }
 
   private setupControls(): void {
@@ -312,7 +342,7 @@ export class WorldScene extends Phaser.Scene {
     const ring = this.add.graphics().setDepth(850);
     ring.lineStyle(3, sk.color, 0.9);
     ring.strokeCircle(this.player.x, this.player.y, sk.radius);
-    ring.fillStyle(sk.color, 0.2);
+    ring.fillStyle(sk.color, 0.22);
     ring.fillCircle(this.player.x, this.player.y, sk.radius);
     this.tweens.add({ targets: ring, alpha: 0, duration: 240, onComplete: () => ring.destroy() });
 
@@ -396,7 +426,7 @@ export class WorldScene extends Phaser.Scene {
         rewardScrap: 400,
         dialogue: []
       };
-      this.spawnMonster(1520, 920, 'boss', true);
+      this.spawnMonster(1540, 920, 'boss', true);
     }
     this.npcs.forEach((n) => (n.marker.text = this.activeQuest.type === 'talk' && this.activeQuest.npcId === n.id ? '!' : ''));
   }
@@ -631,19 +661,21 @@ export class WorldScene extends Phaser.Scene {
       this.spawnMonster(Phaser.Math.Between(750, 2200), Phaser.Math.Between(240, 1550), Math.random() < 0.35 ? 'cyborg' : 'husk', false);
     }
 
-    this.darknessRT.fill(0x232833, 1);
+    // Smooth Eternium dark-fantasy atmospheric lighting (no hard rectangular edges)
+    this.darknessRT.fill(0x525b6e, 1);
+
     this.flashlightStamp.setPosition(this.player.x, this.player.y);
     this.flashlightStamp.setRotation(this.aimAngle);
     this.darknessRT.draw(this.flashlightStamp);
 
-    this.pointLightStamp.setScale(1.3);
-    this.darknessRT.draw(this.pointLightStamp, this.player.x - 166, this.player.y - 166);
+    this.pointLightStamp.setScale(1.65);
+    this.darknessRT.draw(this.pointLightStamp, this.player.x, this.player.y);
 
     for (const sl of this.staticLights) {
-      const f = sl.flicker ? Phaser.Math.FloatBetween(0.92, 1.05) : 1.0;
+      const f = sl.flicker ? Phaser.Math.FloatBetween(0.94, 1.06) : 1.0;
       const s = sl.scale * f;
       this.pointLightStamp.setScale(s);
-      this.darknessRT.draw(this.pointLightStamp, sl.x - 128 * s, sl.y - 128 * s);
+      this.darknessRT.draw(this.pointLightStamp, sl.x, sl.y);
     }
 
     this.netSyncTimer -= dt;
